@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Rectangle Generator Task — Right Table Input Verification</title>
+<style>
+  :root{
+    --line:#e5e7eb;
+    --panel:#f8fafc;
+    --muted:#6b7280;
+    --ok:#16a34a;
+    --bad:#dc2626;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,Helvetica,sans-serif;color:#111;background:#fff}
+  header{padding:9px 8px 5px;border-bottom:1px solid var(--line);text-align:center}
+  header h1{margin:0 0 10px;font-size:clamp(20px,2.6vw,28px)}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:min(1200px,96vw);margin:0 auto;padding:0 8px}
+  .diagram{padding:8px}
+  .diagram .frame{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px}
+  .diagram svg{display:block;width:100%;height:auto;aspect-ratio:1/1;background:#d8f3dc;border-radius:8px}
+  .data{padding:0 0 12px}
+  .card{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .card .head{padding:5px 12px;background:#f1f5f9;border-bottom:1px solid var(--line);font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  thead th{position:sticky;top:0;background:#f8fafc;border-bottom:1px solid var(--line);padding:4px;text-align:center}
+  tbody td{border-bottom:1px solid #eef2f7;padding:4px;text-align:center}
+  tbody tr:nth-child(odd){background:#fafbfd}
+  .left{text-align:left}
+  .controls-top{padding:5px 16px;display:flex;justify-content:center}
+  .button{background:#22c55e;color:#fff;border:none;border-radius:999px;cursor:pointer;padding:14px 28px;font-size:18px;font-weight:600;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+  .button:hover{background:#15803d;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+  .random-row{background-color:#fffacd !important}
+  .rt-input{width:7ch;padding:2px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;text-align:center}
+  .rt-fixed{display:inline-block;padding:2px 4px;min-width:36px}
+  .ok{color:var(--ok);font-weight:700}
+  .bad{color:var(--bad);font-weight:700}
+.two-col .col:last-child table td:last-child, 
+.two-col .col:last-child table th:last-child { width: 70px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Rectangle Generator Task</h1>
+  </header>
+
+  
+    <div class="two-col">
+      <div class="col">
+        <section class="formula-box" style="width:100%;margin:0 auto 8px;border:2px solid #c8b88a;border-radius:6px;background:#fffbe8;padding:10px 12px;line-height:1.4;box-shadow:inset 0 0 0 1px #efe5c7;">
+        <div style="font-weight:700; text-align:center; margin-bottom:6px;">Calculation Formulas</div>
+        <div><b>1) Coordinates of vertex D:</b> XD = XA + (XC − XB),&nbsp; YD = YA + (YC − YB)</div>
+        <div><b>2) Side lengths:</b> AB = √((XA − XB)<sup>2</sup> + (YA − YB)<sup>2</sup>),&nbsp; BC = √((XC − XB)<sup>2</sup> + (YC − YB)<sup>2</sup>)</div>
+        <div><b>3) Diagonal lengths:</b> AC = √((XC − XA)<sup>2</sup> + (YC − YA)<sup>2</sup>),&nbsp; BD = √((XD − XB)<sup>2</sup> + (YD − YB)<sup>2</sup>)</div>
+        <div><b>4) Area of rectangle:</b> S = AB × BC</div>
+      </section>
+      </div>
+      <div class="col">
+        <section class="formula-box" style="width:100%;margin:0 auto 8px;
+  border:2px solid #c8b88a;border-radius:6px;background:#fffbe8;
+  padding:10px 12px;line-height:1.6;box-shadow:inset 0 0 0 1px #efe5c7;">
+  <div style="font-family:'Times New Roman', serif; font-size:20px; font-weight:bold; text-align:center; margin-bottom:6px;">
+    Instruction for the task
+  </div>
+  <div style="font-family:'Times New Roman', serif; font-size:20px; line-height:1.6; text-align:justify;">
+    Five parameters of rectangle ABCD are given. Calculate its seven other parameters. 
+    Enter the obtained values in the corresponding cells. Coordinates and area are specified 
+    as integers, lengths of sides and diagonals – with an accuracy of two decimal places.
+  </div>
+</section>
+      </div>
+    </div>
+
+  <div class="controls-top">
+    <button class="button" onclick="generateNew()">Generate New</button>
+  </div>
+
+  <div class="tasknum" style="text-align:center; font-weight:600; margin:8px 0;">Task № <span id="taskNum"></span></div>
+
+  <div class="two-col">
+    <div class="col">
+      <section class="diagram">
+        <div class="frame">
+          <svg id="grid" class="grid" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+      </section>
+      <section class="data">
+        <div class="card">
+          <div class="head">Data</div>
+          <div class="table-wrap">
+            <table style="background-color:#eaffea;">
+              <thead>
+                <tr id="rowAx2"><th>№</th><th class="left">Parameter</th><th>Notation</th><th>Value</th></tr>
+              </thead>
+              <tbody>
+                <tr id="row1"><td>1</td><td class="left">X coordinate of vertex A</td><td>Ax</td><td id="Ax"></td></tr>
+                <tr id="row2"><td>2</td><td class="left">Y coordinate of vertex A</td><td>Ay</td><td id="Ay"></td></tr>
+                <tr id="row3"><td>3</td><td class="left">X coordinate of vertex B</td><td>Bx</td><td id="Bx"></td></tr>
+                <tr id="row4"><td>4</td><td class="left">Y coordinate of vertex B</td><td>By</td><td id="By"></td></tr>
+                <tr id="row5"><td>5</td><td class="left">X coordinate of vertex C</td><td>Cx</td><td id="Cx"></td></tr>
+                <tr id="row6"><td>6</td><td class="left">Y coordinate of vertex C</td><td>Cy</td><td id="Cy"></td></tr>
+                <tr id="row7"><td>7</td><td class="left">X coordinate of vertex D</td><td>Dx</td><td id="Dx"></td></tr>
+                <tr id="row8"><td>8</td><td class="left">Y coordinate of vertex D</td><td>Dy</td><td id="Dy"></td></tr>
+                <tr id="row9"><td>9</td><td class="left">Side length AB</td><td>AB</td><td id="abLen"></td></tr>
+                <tr id="row10"><td>10</td><td class="left">Side length BC</td><td>BC</td><td id="bcLen"></td></tr>
+                <tr id="row11"><td>11</td><td class="left">Diagonal</td><td id="diagName"></td><td id="diagLen"></td></tr>
+                <tr id="row12"><td>12</td><td class="left">Area</td><td>S</td><td id="area"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="diagram">
+        <div class="frame">
+          <svg id="grid2" class="grid" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+      </section>
+
+      <section class="data">
+        <div class="card">
+          <div class="head">Data</div>
+          <div class="table-wrap">
+            <table style="background-color:#eaffea;">
+              <thead>
+                <tr><th>№</th><th class="left">Parameter</th><th>Notation</th><th>Value</th></tr>
+              </thead>
+              <tbody>
+                <tr id="row1-2"><td>1</td><td class="left">X coordinate of vertex A</td><td>Ax</td><td id="Ax2"></td></tr>
+                <tr id="row2-2"><td>2</td><td class="left">Y coordinate of vertex A</td><td>Ay</td><td id="Ay2"></td></tr>
+                <tr id="row3-2"><td>3</td><td class="left">X coordinate of vertex B</td><td>Bx</td><td id="Bx2"></td></tr>
+                <tr id="row4-2"><td>4</td><td class="left">Y coordinate of vertex B</td><td>By</td><td id="By2"></td></tr>
+                <tr id="row5-2"><td>5</td><td class="left">X coordinate of vertex C</td><td>Cx</td><td id="Cx2"></td></tr>
+                <tr id="row6-2"><td>6</td><td class="left">Y coordinate of vertex C</td><td>Cy</td><td id="Cy2"></td></tr>
+                <tr id="row7-2"><td>7</td><td class="left">X coordinate of vertex D</td><td>Dx</td><td id="Dx2"></td></tr>
+                <tr id="row8-2"><td>8</td><td class="left">Y coordinate of vertex D</td><td>Dy</td><td id="Dy2"></td></tr>
+                <tr id="row9-2"><td>9</td><td class="left">Side length AB</td><td>AB</td><td id="abLen2"></td></tr>
+                <tr id="row10-2"><td>10</td><td class="left">Side length BC</td><td>BC</td><td id="bcLen2"></td></tr>
+                <tr id="row11-2"><td>11</td><td class="left">Diagonal</td><td id="diagName2"></td><td id="diagLen2"></td></tr>
+                <tr id="row12-2"><td>12</td><td class="left">Area</td><td>S</td><td id="area2"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // === Core drawing & calculation (preserved) ===
+    const svg = document.getElementById("grid");
+    const W = 600, H = 600, scale = 20;
+    let diagChoice = "AC";
+    let selectedRows = [];
+    let restRows = [];
+    // Store computed numeric values for verification
+    const computed = {
+      Ax:0, Ay:0, Bx:0, By:0, Cx:0, Cy:0, Dx:0, Dy:0,
+      AB:0, BC:0, diagName:"AC", diagLen:0, area:0
+    };
+
+    function clearSVG(){ svg.innerHTML=""; }
+    function drawGrid(){
+      clearSVG();
+      svg.innerHTML += `<rect x="0" y="0" width="${W}" height="${H}" fill="#e8fae8" rx="10" ry="10"/>`;
+      for(let i=-W/(2*scale); i<=W/(2*scale); i++){
+        const x=W/2+i*scale, y=H/2-i*scale;
+        svg.innerHTML += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#dbe7db" stroke-width="1"/>`;
+        svg.innerHTML += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#dbe7db" stroke-width="1"/>`;
+      }
+      svg.innerHTML += `<line x1="${W/2}" y1="0" x2="${W/2}" y2="${H}" stroke="#222" stroke-width="2"/>`;
+      svg.innerHTML += `<line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}" stroke="#222" stroke-width="2"/>`;
+      const tick=4, font=11, minI=Math.ceil(-W/(2*scale)), maxI=Math.floor(W/(2*scale));
+      for(let i=minI;i<=maxI;i++){
+        const x=W/2+i*scale;
+        svg.innerHTML += `<line x1="${x}" y1="${H/2 - tick}" x2="${x}" y2="${H/2 + tick}" stroke="#444" stroke-width="1"/>`;
+        const ly=(i===0?H/2+26:H/2+16);
+        svg.innerHTML += `<text x="${x}" y="${ly}" font-size="${font}" text-anchor="middle" fill="#333">${i}</text>`;
+      }
+      for(let i=minI;i<=maxI;i++){
+        const y=H/2-i*scale;
+        svg.innerHTML += `<line x1="${W/2 - tick}" y1="${y}" x2="${W/2 + tick}" y2="${y}" stroke="#444" stroke-width="1"/>`;
+        const lx=(i===0?W/2-20:W/2-14);
+        svg.innerHTML += `<text x="${lx}" y="${y+4}" font-size="${font}" text-anchor="end" fill="#333">${i}</text>`;
+      }
+      svg.innerHTML += `<text x="${W-8}" y="${H/2 - 8}" font-size="11" text-anchor="end" fill="#111">x</text>`;
+      svg.innerHTML += `<text x="${W/2 + 10}" y="14" font-size="11" text-anchor="start" fill="#111">y</text>`;
+    }
+    function toSvgXY(x,y){ return [W/2 + x*scale, H/2 - y*scale]; }
+    function plotPoint(x,y,label){
+      const [sx,sy]=toSvgXY(x,y);
+      svg.innerHTML += `<circle cx="${sx}" cy="${sy}" r="4" fill="#2563eb" stroke="white" stroke-width="1.5"/>`;
+      if(label){ svg.innerHTML += `<text x="${sx+6}" y="${sy-6}" font-size="12" fill="#111">${label} (${x},${y})</text>`; }
+      return [sx,sy];
+    }
+    function drawRect(coords){
+      drawGrid();
+      const pts=coords.map(([x,y],i)=>plotPoint(x,y,"ABCD"[i]));
+      const poly=pts.map(p=>p.join(",")).join(" ");
+      svg.innerHTML += `<polygon points="${poly}" fill="rgba(255,0,0,0.18)" stroke="red" stroke-width="2"/>`;
+      const [A,B,C,D]=pts;
+      if(diagChoice==="AC"){
+        svg.innerHTML += `<line x1="${A[0]}" y1="${A[1]}" x2="${C[0]}" y2="${C[1]}" stroke="#0ea5e9" stroke-width="2"/>`;
+      }else{
+        svg.innerHTML += `<line x1="${B[0]}" y1="${B[1]}" x2="${D[0]}" y2="${D[1]}" stroke="#0ea5e9" stroke-width="2"/>`;
+      }
+    }
+    function updateDisplay(A,B,C,D){
+      const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+      set("Ax",A[0]); set("Ay",A[1]);
+      set("Bx",B[0]); set("By",B[1]);
+      set("Cx",C[0]); set("Cy",C[1]);
+      set("Dx",D[0]); set("Dy",D[1]);
+
+      const ab=Math.hypot(B[0]-A[0],B[1]-A[1]);
+      const bc=Math.hypot(C[0]-B[0],C[1]-B[1]);
+      const areaRaw=ab*bc;
+      set("abLen",ab.toFixed(2));
+      set("bcLen",bc.toFixed(2));
+      set("area",areaRaw.toFixed(1));
+
+      diagChoice=Math.random()<0.5?"AC":"BD";
+      const diag = diagChoice==="AC"
+        ? Math.hypot(C[0]-A[0],C[1]-A[1])
+        : Math.hypot(D[0]-B[0],D[1]-B[1]);
+      set("diagName",diagChoice);
+      set("diagLen",diag.toFixed(2));
+
+      // save numeric values for verification
+      computed.Ax=A[0]; computed.Ay=A[1];
+      computed.Bx=B[0]; computed.By=B[1];
+      computed.Cx=C[0]; computed.Cy=C[1];
+      computed.Dx=D[0]; computed.Dy=D[1];
+      computed.AB=ab; computed.BC=bc;
+      computed.area=areaRaw;
+      computed.diagName=diagChoice; computed.diagLen=diag;
+    }
+    function mirrorUI(){
+      const rightSvg=document.getElementById("grid2");
+      if(rightSvg){ rightSvg.innerHTML=document.getElementById("grid").innerHTML; }
+      const ids=["Ax","Ay","Bx","By","Cx","Cy","Dx","Dy","abLen","bcLen","diagName","diagLen","area"];
+      ids.forEach(id=>{
+        const src=document.getElementById(id);
+        const dst=document.getElementById(id+"2");
+        if(src && dst) dst.textContent=src.textContent;
+      });
+    }
+    function generateNew(){
+      const ri=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+      const inBounds=(x,y,l)=>(x>=-l && x<=l && y>=-l && y<=l);
+      const limit=Math.floor(W/(2*scale))-1;
+      let A,B,C,D,AB,AD,tries=0,ok=false;
+      while(tries<200 && !ok){
+        tries++;
+        A=[ri(-limit,limit),ri(-limit,limit)];
+        let p=0,q=0;
+        while(p===0 && q===0){ p=ri(1,4)*(Math.random()<.5?-1:1); q=ri(0,4)*(Math.random()<.5?-1:1); }
+        const k=ri(1,3);
+        AD=[-q*k,p*k]; AB=[p,q];
+        B=[A[0]+AB[0],A[1]+AB[1]];
+        D=[A[0]+AD[0],A[1]+AD[1]];
+        C=[B[0]+AD[0],B[1]+AD[1]];
+        if(inBounds(A[0],A[1],limit) && inBounds(B[0],B[1],limit) && inBounds(C[0],C[1],limit) && inBounds(D[0],D[1],limit)){ ok=true; }
+      }
+      if(!ok){
+        const clamp=v=>Math.max(-limit,Math.min(limit,v));
+        A=[clamp(A[0]),clamp(A[1])];
+        B=[clamp(B[0]),clamp(B[1])];
+        C=[clamp(C[0]),clamp(C[1])];
+        D=[clamp(D[0]),clamp(D[1])];
+      }
+      const tEl=document.getElementById("taskNum");
+      if(tEl){ const n=(parseInt(tEl.textContent||"0",10)||0)+1; tEl.textContent=n; }
+      updateDisplay(A,B,C,D);
+      drawRect([A,B,C,D]);
+      if(typeof updateRowNumbers==="function") updateRowNumbers();
+      mirrorUI();
+      reorderRightTable();
+      drawRightOnlyDiagonal(A,B,C,D);
+    }
+
+    // Right table ordering (5 random rows on top)
+    function reorderRightTable(){
+      selectedRows=[];
+      while(selectedRows.length<5){
+        const rnd=Math.floor(Math.random()*12)+1;
+        if(!selectedRows.includes(rnd)) selectedRows.push(rnd);
+      }
+      selectedRows.sort((a,b)=>a-b);
+      restRows=[];
+      for(let i=1;i<=12;i++){ if(!selectedRows.includes(i)) restRows.push(i); }
+
+      const rightTbody=document.querySelector('.two-col .col:last-child table tbody');
+      if(!rightTbody) return;
+      const allRightRows=Array.from(rightTbody.querySelectorAll('tr'));
+      const newOrder=[...selectedRows.map(n=>allRightRows.find(r=>parseInt(r.querySelector('td:first-child').textContent)==n)),
+                      ...restRows.map(n=>allRightRows.find(r=>parseInt(r.querySelector('td:first-child').textContent)==n))];
+      while(rightTbody.firstChild){ rightTbody.removeChild(rightTbody.firstChild); }
+      newOrder.forEach(r=> rightTbody.appendChild(r));
+      highlightSelectedRows();
+      injectInputsIntoRightTable();
+    }
+    function highlightSelectedRows(){
+      document.querySelectorAll('.random-row').forEach(r=>r.classList.remove('random-row'));
+      selectedRows.forEach(n=>{
+        const rr=document.getElementById(`row${n}-2`); if(rr) rr.classList.add('random-row');
+        const lr=document.getElementById(`row${n}`); if(lr) lr.classList.add('random-row');
+      });
+    }
+
+    // Map row number to computed key and get expected numeric value
+    function expectedForRow(num){
+      switch(num){
+        case 1: return computed.Ax;
+        case 2: return computed.Ay;
+        case 3: return computed.Bx;
+        case 4: return computed.By;
+        case 5: return computed.Cx;
+        case 6: return computed.Cy;
+        case 7: return computed.Dx;
+        case 8: return computed.Dy;
+        case 9: return computed.AB;
+        case 10: return computed.BC;
+        case 11: return computed.diagLen;
+        case 12: return computed.area;
+        default: return null;
+      }
+    }
+
+    // Create editable, initially empty inputs for lower 7 rows with verification on Enter
+    function injectInputsIntoRightTable(){
+      restRows.forEach(num=>{
+        const row=document.getElementById(`row${num}-2`);
+        if(!row) return;
+        const valueCell=row.querySelector('td:last-child');
+        if(!valueCell) return;
+        if(valueCell.querySelector('input.rt-input') || valueCell.querySelector('.rt-fixed')){
+          // If it's a fixed result from previous task, keep it as-is
+          return;
+        }
+        valueCell.innerHTML='';
+        const input=document.createElement('input');
+        input.type='text';
+        input.placeholder='';
+        input.className='rt-input';
+        input.value='';
+        input.addEventListener('keydown', (e)=>{
+          if(e.key==='Enter'){
+            // Normalize number (support comma decimal)
+            const raw = input.value.trim().replace(',', '.');
+            const entered = Number(raw);
+            const expected = expectedForRow(num);
+            let ok=false;
+            if(Number.isFinite(expected)){
+              if(Math.abs(expected) < 1e-9){
+                ok = Math.abs(entered) < 1e-9; // only zero is accepted
+              }else if(Number.isFinite(entered)){
+                const rel = Math.abs((entered - expected) / expected);
+                ok = rel <= 0.05 + 1e-12; // ±5%
+              }
+            }
+            if(ok){
+              valueCell.innerHTML = `<span class="rt-fixed ok">${(Number.isFinite(entered)? entered : raw)}</span>`;
+            }else{
+              valueCell.innerHTML = `<span class="rt-fixed bad">Wrong</span>`;
+            }
+          }
+        });
+        valueCell.appendChild(input);
+      });
+    }
+
+    
+// === Right diagram: ONLY the diagonal (no points, no sides, no polygon) ===
+
+// === Right diagram: ONLY the diagonal with endpoint labels (no coordinates) ===
+function drawRightOnlyDiagonal(A,B,C,D){
+  const rightSvg = document.getElementById("grid2");
+  if(!rightSvg) return;
+  const W=600, H=600, scale=20;
+  const toSvg=(x,y)=>[W/2 + x*scale, H/2 - y*scale];
+  // Grid
+  rightSvg.innerHTML = "";
+  rightSvg.innerHTML += `<rect x="0" y="0" width="${W}" height="${H}" fill="#e8fae8" rx="10" ry="10"/>`;
+  for(let i=-W/(2*scale); i<=W/(2*scale); i++){
+    const x=W/2+i*scale, y=H/2-i*scale;
+    rightSvg.innerHTML += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#dbe7db" stroke-width="1"/>`;
+    rightSvg.innerHTML += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#dbe7db" stroke-width="1"/>`;
+  }
+  rightSvg.innerHTML += `<line x1="${W/2}" y1="0" x2="${W/2}" y2="${H}" stroke="#222" stroke-width="2"/>`;
+  rightSvg.innerHTML += `<line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}" stroke="#222" stroke-width="2"/>`;
+  const tick=4, font=11, minI=Math.ceil(-W/(2*scale)), maxI=Math.floor(W/(2*scale));
+  for(let i=minI;i<=maxI;i++){
+    const x=W/2+i*scale;
+    rightSvg.innerHTML += `<line x1="${x}" y1="${H/2 - tick}" x2="${x}" y2="${H/2 + tick}" stroke="#444" stroke-width="1"/>`;
+    const ly=(i===0?H/2+26:H/2+16);
+    rightSvg.innerHTML += `<text x="${x}" y="${ly}" font-size="${font}" text-anchor="middle" fill="#333">${i}</text>`;
+  }
+  for(let i=minI;i<=maxI;i++){
+    const y=H/2-i*scale;
+    rightSvg.innerHTML += `<line x1="${W/2 - tick}" y1="${y}" x2="${W/2 + tick}" y2="${y}" stroke="#444" stroke-width="1"/>`;
+    const lx=(i===0?W/2-20:W/2-14);
+    rightSvg.innerHTML += `<text x="${lx}" y="${y+4}" font-size="${font}" text-anchor="end" fill="#333">${i}</text>`;
+  }
+  rightSvg.innerHTML += `<text x="${W-8}" y="${H/2 - 8}" font-size="11" text-anchor="end" fill="#111">x</text>`;
+  rightSvg.innerHTML += `<text x="${W/2 + 10}" y="14" font-size="11" text-anchor="start" fill="#111">y</text>`;
+  // Diagonal + endpoint labels without coordinates
+  if(diagChoice === "AC"){
+    const [x1,y1]=toSvg(A[0],A[1]);
+    const [x2,y2]=toSvg(C[0],C[1]);
+    rightSvg.innerHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0ea5e9" stroke-width="3"/>`;
+    rightSvg.innerHTML += `<circle cx="${x1}" cy="${y1}" r="4" fill="#2563eb" stroke="white" stroke-width="1.5"/>`;
+    rightSvg.innerHTML += `<circle cx="${x2}" cy="${y2}" r="4" fill="#2563eb" stroke="white" stroke-width="1.5"/>`;
+    rightSvg.innerHTML += `<text x="${x1+6}" y="${y1-6}" font-size="12" fill="#111">A</text>`;
+    rightSvg.innerHTML += `<text x="${x2+6}" y="${y2-6}" font-size="12" fill="#111">C</text>`;
+  } else {
+    const [x1,y1]=toSvg(B[0],B[1]);
+    const [x2,y2]=toSvg(D[0],D[1]);
+    rightSvg.innerHTML += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0ea5e9" stroke-width="3"/>`;
+    rightSvg.innerHTML += `<circle cx="${x1}" cy="${y1}" r="4" fill="#2563eb" stroke="white" stroke-width="1.5"/>`;
+    rightSvg.innerHTML += `<circle cx="${x2}" cy="${y2}" r="4" fill="#2563eb" stroke="white" stroke-width="1.5"/>`;
+    rightSvg.innerHTML += `<text x="${x1+6}" y="${y1-6}" font-size="12" fill="#111">B</text>`;
+    rightSvg.innerHTML += `<text x="${x2+6}" y="${y2-6}" font-size="12" fill="#111">D</text>`;
+  }
+}
+
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+      if(typeof updateRowNumbers==="function") updateRowNumbers();
+      generateNew();
+    });
+  </script>
+</body>
+</html>
